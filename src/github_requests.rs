@@ -1,5 +1,3 @@
-use std::time::SystemTime;
-
 use eyre::{Result, eyre};
 use jiff::Timestamp;
 use octocrab::Octocrab;
@@ -80,8 +78,6 @@ impl GitHubClient {
     }
 
     /// Fetches the commits published between `since` and `until`.
-    ///
-    /// octocrab expects chrono timestamps, so the bounds are bridged through `SystemTime`.
     pub async fn get_commits_between(
         &self,
         since: &Timestamp,
@@ -91,8 +87,8 @@ impl GitHubClient {
             .octocrab
             .repos("neovim", "neovim")
             .list_commits()
-            .since(SystemTime::try_from(*since)?.into())
-            .until(SystemTime::try_from(*until)?.into())
+            .since(*since)
+            .until(*until)
             .per_page(100)
             .send()
             .await
@@ -151,7 +147,7 @@ impl TryFrom<Release> for NightlyInfo {
         Ok(Self {
             tag_name: release.tag_name,
             target_commitish: Some(release.target_commitish),
-            published_at: Timestamp::try_from(SystemTime::from(published_at))?,
+            published_at,
         })
     }
 }
